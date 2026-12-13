@@ -10,6 +10,8 @@
 #include <esp_heap_caps.h>
 #include <esp_lcd_panel_ops.h>
 #include <esp_lcd_panel_rgb.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
 
 #include <cstring>
 
@@ -29,6 +31,7 @@ constexpr int8_t kPanelPclk = 7;
 constexpr int8_t kPanelDe = 5;
 constexpr int8_t kPanelHsync = 46;
 constexpr int8_t kPanelVsync = 3;
+constexpr size_t kPanelBounceBufferRows = 10;
 
 // The RGB bus carries B3..B7, G2..G7 and R3..R7 on sixteen lines.
 constexpr int8_t kPanelData[16] = {14, 38, 18, 17, 10, 39, 0, 45,
@@ -54,6 +57,7 @@ constexpr uint8_t kTouchErrorReleaseThreshold = 16;
 
 
 esp_lcd_panel_handle_t g_panel = nullptr;
+SemaphoreHandle_t g_vsync_semaphore = nullptr;
 uint16_t* g_framebuffer = nullptr;
 uint16_t* g_framebuffers[2] = {nullptr, nullptr};
 // The buffer the panel is scanning right now. The UI is drawn into the other
@@ -96,6 +100,18 @@ uint8_t g_touch_error_streak = 0;
 uint16_t g_storage_write_depth = 0;
 uint8_t g_storage_restore_brightness = 0;
 bool g_storage_blackout_active = false;
+
+bool IRAM_ATTR onPanelVsync(esp_lcd_panel_handle_t panel,
+                            const esp_lcd_rgb_panel_event_data_t* event_data,
+                            void* user_ctx) {
+  (void)panel;
+  (void)event_data;
+  auto* semaphore = static_cast<SemaphoreHandle_t>(user_ctx);
+  if (!semaphore) return false;
+  BaseType_t higher_priority_task_woken = pdFALSE;
+  xSemaphoreGiveFromISR(semaphore, &higher_priority_task_woken);
+  return higher_priority_task_woken == pdTRUE;
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -276,7 +292,7 @@ bool initDisplay() {
   // cache while it does so. The second framebuffer lets the UI be drawn into
   // the buffer the panel does not read, so a redraw never tears.
   config.num_fbs = 2;
-  config.bounce_buffer_size_px = kScreenWidth * 30;
+  config.bounce_buffer_size_px = kScreenWidth * kPanelBounceBufferRows;
   config.flags.bb_invalidate_cache = true;
   config.flags.double_fb = true;
   config.hsync_gpio_num = kPanelHsync;
@@ -288,10 +304,27 @@ bool initDisplay() {
   config.flags.fb_in_psram = true;
   config.flags.no_fb = false;
 
+  g_vsync_semaphore = xSemaphoreCreateBinary();
+  if (!g_vsync_semaphore) {
+    Serial.println(
+        "[Device/Waveshare S3 LCD 7] VSYNC semaphore allocation failed");
+    return false;
+  }
+
   esp_err_t err = esp_lcd_new_rgb_panel(&config, &g_panel);
   if (err != ESP_OK) {
     Serial.printf("[Device/Waveshare S3 LCD 7] RGB panel failed: %s\n",
                   esp_err_to_name(err));
+    return false;
+  }
+  esp_lcd_rgb_panel_event_callbacks_t callbacks{};
+  callbacks.on_vsync = onPanelVsync;
+  err = esp_lcd_rgb_panel_register_event_callbacks(
+      g_panel, &callbacks, g_vsync_semaphore);
+  if (err != ESP_OK) {
+    Serial.printf(
+        "[Device/Waveshare S3 LCD 7] VSYNC callback registration failed: %s\n",
+        esp_err_to_name(err));
     return false;
   }
   err = esp_lcd_panel_reset(g_panel);
@@ -437,8 +470,15 @@ void displayWaitDisplay() {
     g_frameOpen = false;
     return;
   }
+  while (xSemaphoreTake(g_vsync_semaphore, 0) == pdTRUE) {}
+  if (xSemaphoreTake(g_vsync_semaphore, pdMS_TO_TICKS(50)) != pdTRUE) {
+    Serial.println(
+        "[Device/Waveshare S3 LCD 7] VSYNC timeout; framebuffer swap deferred");
+    return;
+  }
   const esp_err_t err =
-      esp_lcd_panel_draw_bitmap(g_panel, 0, 0, 1, 1, g_framebuffers[drawn]);
+      esp_lcd_panel_draw_bitmap(g_panel, 0, 0, kScreenWidth, kScreenHeight,
+                                g_framebuffers[drawn]);
   if (err != ESP_OK) {
     Serial.printf("[Device/Waveshare S3 LCD 7] Buffer switch failed: %s\n",
                   esp_err_to_name(err));
