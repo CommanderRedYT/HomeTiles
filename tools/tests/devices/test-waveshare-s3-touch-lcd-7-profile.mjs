@@ -22,6 +22,8 @@ assert.equal(profile.otaSupported, false);
 assert.equal(profile.siliconVariant, 'default');
 assert.equal(profile.rxVariant, 'native-s3');
 assert.equal(profile.installer.status, 'validation-pending');
+assert.match(read('src/devices/waveshare_s3_touch_lcd_7/hardware_io_profile.h'),
+  /Device::kNoHardwareIoProfile/);
 
 assert.match(read('src/devices/device_select.h'), new RegExp(`// #define ${define}`));
 assert.match(read('src/devices/active_device.h'),
