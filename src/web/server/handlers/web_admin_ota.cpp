@@ -370,6 +370,12 @@ bool beginDirectOtaInstall() {
     return true;
   }
 
+#if defined(DEVICE_WAVESHARE_S3_TOUCH_LCD_7)
+  g_ota_upload_state.error = "OTA begin failed: no next OTA partition";
+  Serial.println("[OTA] Install unavailable: no next OTA partition");
+  return false;
+#endif
+
   g_ota_upload_state.install_started = true;
   g_ota_upload_state.install_success = false;
   g_ota_upload_state.restart_pending = false;

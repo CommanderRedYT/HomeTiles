@@ -40,7 +40,13 @@ function validateCatalog(catalog) {
     assert(/^DEVICE_[A-Z0-9_]+$/.test(profile.define), `invalid define for ${profile.key}`);
     assert(Buffer.byteLength(profile.metadataDeviceKey) < 32, `metadata key too long for ${profile.key}`);
     assert(['ESP32-P4', 'ESP32-S3'].includes(profile.chipFamily), `invalid chip family for ${profile.key}`);
-    assert([16 * 1024 * 1024, 32 * 1024 * 1024].includes(profile.flashSize), `invalid flash size for ${profile.key}`);
+    assert([8 * 1024 * 1024, 16 * 1024 * 1024, 32 * 1024 * 1024].includes(profile.flashSize), `invalid flash size for ${profile.key}`);
+    if (profile.appPartitionSize !== undefined) {
+      assert(Number.isInteger(profile.appPartitionSize) && profile.appPartitionSize > 0 &&
+        profile.appPartitionSize < profile.flashSize,
+      `invalid app partition size for ${profile.key}`);
+      assert(typeof profile.otaSupported === 'boolean', `OTA support must be explicit for ${profile.key}`);
+    }
     assert(typeof profile.publish === 'boolean', `publish must be explicit for ${profile.key}`);
     const s3 = profile.chipFamily === 'ESP32-S3';
     const revision = profile.siliconVariant;
@@ -112,6 +118,10 @@ function installerProfiles() {
     label: profile.installer.label,
     chipFamily: profile.chipFamily,
     flashSize: profile.flashSize,
+    ...(profile.appPartitionSize !== undefined ? {
+      appPartitionSize: profile.appPartitionSize,
+      otaSupported: profile.otaSupported,
+    } : {}),
     status: profile.installer.status,
     hardwareCheck: profile.installer.hardwareCheck,
     ...(profile.installer.explicitMetadataKey ? { metadataDeviceKey: profile.metadataDeviceKey } : {}),

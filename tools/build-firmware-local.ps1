@@ -191,8 +191,18 @@ $noExceptionsFlag = '-fno-exceptions'
 $nativeQuote = if ($PSNativeCommandArgumentPassing -in @('Standard', 'Windows')) { '"' } else { '\"' }
 $cppCompileFlags = "$($platformCppFlags.Replace('"', $nativeQuote)) $noExceptionsFlag"
 
+$partitionCsv = Join-Path $repoRoot 'partitions.csv'
+$partitionBackup = Join-Path $env:TEMP "hometiles-partitions-$PID.csv"
 Move-Item -LiteralPath $sketchProfiles -Destination $hiddenSketchProfiles
 try {
+    if ($Profile -eq 'waveshare_s3_touch_lcd_7') {
+        if (Test-Path -LiteralPath $partitionBackup) {
+            throw "Temporary partition backup already exists: $partitionBackup"
+        }
+        Copy-Item -LiteralPath $partitionCsv -Destination $partitionBackup
+        Copy-Item -LiteralPath (Join-Path $repoRoot 'src/devices/waveshare_s3_touch_lcd_7/partitions.csv') `
+            -Destination $partitionCsv
+    }
     $buildArgs = @(
         '--fqbn', $fqbn,
         '--build-path', $BuildPath,
@@ -247,6 +257,10 @@ finally {
     if (Test-Path -LiteralPath $hiddenSketchProfiles) {
         Move-Item -LiteralPath $hiddenSketchProfiles -Destination $sketchProfiles
     }
+    if (Test-Path -LiteralPath $partitionBackup) {
+        Copy-Item -LiteralPath $partitionBackup -Destination $partitionCsv -Force
+        Remove-Item -LiteralPath $partitionBackup -Force
+    }
     Write-LvglMarker
 }
 
@@ -258,7 +272,11 @@ if (-not (Test-Path -LiteralPath $firmwareBin)) {
     }
     Copy-Item -LiteralPath $alternateBins[0].FullName -Destination $firmwareBin
 }
-$otaSlotBytes = 0x680000
+$otaSlotBytes = if ($null -ne $buildProfile.appPartitionSize) {
+    [int]$buildProfile.appPartitionSize
+} else {
+    0x680000
+}
 $firmwareBytes = (Get-Item -LiteralPath $firmwareBin).Length
 if ($firmwareBytes -gt $otaSlotBytes) {
     throw "Firmware is $firmwareBytes bytes, larger than the $otaSlotBytes-byte OTA slot."

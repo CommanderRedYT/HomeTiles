@@ -794,3 +794,29 @@ Arduino IDE:
 - Upload Mode: `UART0 / Hardware CDC`
 - Upload Speed: `921600`
 - USB Mode: `Hardware CDC and JTAG`
+
+## Waveshare ESP32-S3-Touch-LCD-7
+
+Used for:
+- `src/devices/waveshare_s3_touch_lcd_7`
+- build profile `waveshare_s3_touch_lcd_7`
+
+Important:
+- The board reported 8 MB flash and 8 MB PSRAM in esptool (`ESP32-S3 QFN56`,
+  revision v0.2). This profile must not use the shared 16 MB partition table.
+- The dedicated partition table has one 6.25 MiB factory app partition and
+  LittleFS. The current firmware image is about 5.1 MB; two OTA slots cannot
+  fit in 8 MB. Network OTA is unavailable; update firmware over USB.
+- The board has no microSD slot, camera or voice support.
+
+Arduino IDE:
+- Board: `ESP32S3 Dev Module`
+- USB CDC On Boot: `Enabled`
+- CPU Frequency: `240MHz (WiFi)`
+- Core Debug Level: `None`
+- Flash Mode: `QIO 80MHz`
+- Flash Size: `8MB (64Mb)`
+- Partition Scheme: `Custom`
+- PSRAM: `OPI PSRAM`
+- Upload Speed: `921600`
+- USB Mode: `Hardware CDC and JTAG`

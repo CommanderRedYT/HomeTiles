@@ -16,7 +16,9 @@ const header = read('src/devices/waveshare_s3_touch_lcd_7/device_waveshare_s3_to
 
 assert.equal(profile.define, define);
 assert.equal(profile.chipFamily, 'ESP32-S3');
-assert.equal(profile.flashSize, 16 * 1024 * 1024);
+assert.equal(profile.flashSize, 8 * 1024 * 1024);
+assert.equal(profile.appPartitionSize, 0x640000);
+assert.equal(profile.otaSupported, false);
 assert.equal(profile.siliconVariant, 'default');
 assert.equal(profile.rxVariant, 'native-s3');
 assert.equal(profile.installer.status, 'validation-pending');
@@ -54,9 +56,31 @@ assert.match(driver, /config\.hsync_gpio_num = kPanelHsync;/);
 assert.match(driver, /config\.vsync_gpio_num = kPanelVsync;/);
 assert.match(driver, /config\.num_fbs = 2;/);
 assert.match(driver, /LittleFS\.begin\(true, "\/littlefs", 10, "spiffs"\)/);
+assert.match(read('src/core/firmware/github_update.cpp'),
+  /#if defined\(DEVICE_WAVESHARE_S3_TOUCH_LCD_7\)\s+error_out = "no next OTA partition";/);
+assert.match(read('src/web/server/handlers/web_admin_ota.cpp'),
+  /#if defined\(DEVICE_WAVESHARE_S3_TOUCH_LCD_7\)\s+g_ota_upload_state\.error = "OTA begin failed: no next OTA partition";/);
+assert.match(read('tools/build-firmware-local.ps1'),
+  /src\/devices\/waveshare_s3_touch_lcd_7\/partitions\.csv/);
+assert.match(read('.github/workflows/firmware.yml'),
+  /src\/devices\/waveshare_s3_touch_lcd_7\/partitions\.csv/);
 
 const sketch = read('sketch.yaml');
 assert.match(sketch, /waveshare_s3_touch_lcd_7:/);
-assert.match(sketch, /waveshare_s3_touch_lcd_7:[\s\S]*?FlashSize=16M[\s\S]*?PSRAM=opi/);
+assert.match(sketch, /waveshare_s3_touch_lcd_7:[\s\S]*?FlashSize=8M[\s\S]*?PSRAM=opi/);
+
+const partitions = read('src/devices/waveshare_s3_touch_lcd_7/partitions.csv')
+  .split(/\r?\n/).filter(line => line.trim() && !line.trim().startsWith('#'))
+  .map(line => line.split(',').map(value => value.trim()));
+assert.deepEqual(partitions.map(row => row.slice(0, 5)), [
+  ['nvs', 'data', 'nvs', '0x9000', '0x5000'],
+  ['factory', 'app', 'factory', '0x10000', '0x640000'],
+  ['spiffs', 'data', 'spiffs', '0x650000', '0x1A0000'],
+  ['coredump', 'data', 'coredump', '0x7F0000', '0x10000'],
+]);
+assert.equal(partitions.some(row => row[0] === 'app0' || row[0] === 'app1'), false,
+  '8 MB flash cannot hold two firmware-sized OTA slots');
+assert.equal(0x7F0000 + 0x10000, profile.flashSize, 'partition table ends at the physical flash boundary');
+assert.equal(partitions.find(row => row[0] === 'factory')[4], '0x640000');
 
 console.log('Waveshare ESP32-S3-Touch-LCD-7 profile contract: PASS');

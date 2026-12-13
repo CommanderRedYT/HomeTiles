@@ -8,7 +8,7 @@
 namespace DeviceWaveshareS3TouchLCD7 {
 
 // Waveshare ESP32-S3-Touch-LCD-7:
-// ESP32-S3 with 16 MB flash and 8 MB octal PSRAM, an 800 x 480 RGB565 panel
+// ESP32-S3 with 8 MB flash and 8 MB octal PSRAM, an 800 x 480 RGB565 panel
 // and a GT911 capacitive touch controller on I2C0.
 inline constexpr Device::Profile kProfile{
     "waveshare_s3_touch_lcd_7",

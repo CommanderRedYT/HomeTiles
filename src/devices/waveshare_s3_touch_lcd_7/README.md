@@ -2,11 +2,17 @@
 
 HomeTiles target for the Waveshare ESP32-S3-Touch-LCD-7 (validation-pending):
 
-- ESP32-S3 with 16 MB flash and 8 MB octal PSRAM
+- ESP32-S3 with 8 MB flash and 8 MB octal PSRAM, confirmed by esptool on the
+  reporter's board
 - 800x480 RGB565 ST7262 RGB panel
 - GT911 capacitive touch controller
 - CH422G I/O expander for panel reset, touch reset and backlight
 - No microSD slot, camera or voice support
+- A single 6.25 MiB app partition leaves room for the current ~5.1 MB firmware
+  and LittleFS, but no second app slot; network OTA is unavailable. Firmware
+  updates must be flashed over USB.
+- Uses the device-specific `partitions.csv` in this directory. The standard
+  project partition table is for 16 MB and larger devices.
 
 ## Sources
 

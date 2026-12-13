@@ -862,6 +862,11 @@ CheckResult checkLatest() {
 
 bool install(const char* tag, ProgressFn progress, String& error_out) {
   error_out = "";
+#if defined(DEVICE_WAVESHARE_S3_TOUCH_LCD_7)
+  error_out = "no next OTA partition";
+  g_install_retryable = false;
+  return false;
+#endif
   if (!tag || !*tag) {
     error_out = "no tag";
     return false;

@@ -589,7 +589,9 @@
       "metadataDeviceKey": "waveshare_s3_touch_lcd_7",
       "define": "DEVICE_WAVESHARE_S3_TOUCH_LCD_7",
       "chipFamily": "ESP32-S3",
-      "flashSize": 16777216,
+      "flashSize": 8388608,
+      "appPartitionSize": 6553600,
+      "otaSupported": false,
       "siliconVariant": "default",
       "minimumRevision": 0,
       "maximumRevision": 65535,
@@ -602,7 +604,7 @@
       "installer": {
         "label": "Waveshare ESP32-S3 Touch LCD 7",
         "status": "validation-pending",
-        "hardwareCheck": "The board is an ESP32-S3-Touch-LCD-7 with an 800x480 ST7262 RGB panel, GT911 touch controller and CH422G expander."
+        "hardwareCheck": "The board is an ESP32-S3-Touch-LCD-7 with 8 MB flash, 8 MB PSRAM, an 800x480 ST7262 RGB panel, GT911 touch controller and CH422G expander. It has no spare OTA app slot; firmware updates require USB."
       }
     },
     {

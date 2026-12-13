@@ -32,7 +32,8 @@ function fixtureRelease(tag = "v0.6.5") {
     for (const [mode, name] of Object.entries(names)) {
       assets.push({
         name,
-        size: mode === "factory" ? device.flashSize : APP_SLOTS[0].size - 4096,
+        size: mode === "factory" ? device.flashSize :
+          (device.appPartitionSize ?? APP_SLOTS[0].size) - 4096,
         digest: `sha256:${"a".repeat(64)}`,
         browser_download_url:
           `https://github.com/GalusPeres/HomeTiles/releases/download/${tag}/${name}`,
@@ -129,7 +130,7 @@ for (const [key, chipFamily, flashSize, labelPattern, status = "validation-pendi
   ["guition_jc4880p443_portrait", "ESP32-P4", 16 * 1024 * 1024, /JC4880P443C_I_W \(ESP32-P4 before v3\.0\)/],
   ["guition_jc4880p443_portrait_rev3", "ESP32-P4", 16 * 1024 * 1024, /JC4880P443C_I_W \(ESP32-P4 v3\.1 or newer, experimental\)/],
   ["waveshare_s3_touch_lcd_4b", "ESP32-S3", 16 * 1024 * 1024, /ESP32-S3 Touch LCD 4B/],
-  ["waveshare_s3_touch_lcd_7", "ESP32-S3", 16 * 1024 * 1024, /ESP32-S3 Touch LCD 7/],
+  ["waveshare_s3_touch_lcd_7", "ESP32-S3", 8 * 1024 * 1024, /ESP32-S3 Touch LCD 7/],
   ["golden_security_gs_t3e_v2", "ESP32-S3", 16 * 1024 * 1024, /GS-T3E v2 \(PCB v2\.3\)/],
   ["golden_security_gs_t3e_v24", "ESP32-S3", 16 * 1024 * 1024, /GS-T3E v2\.4 \(PCB v2\.4\)/],
   ["panlee_zx3d95ce01s", "ESP32-S3", 16 * 1024 * 1024, /ZX3D95CE01S \(V12\)/],
@@ -227,7 +228,7 @@ assert.deepEqual(
   packagedDeviceKeys.sort(),
   "Installer device keys must match packaged release assets.",
 );
-assert.match(packageSource, /const otaSlotSize = 0x680000;/);
+assert.match(packageSource, /const defaultAppPartitionSize = 0x680000;/);
 
 const releaseIndex = buildReleaseIndex(fixtureRelease());
 assert.equal(releaseIndex.tag, "v0.6.5");
@@ -237,8 +238,12 @@ for (const device of releaseIndex.devices) {
   assert.equal(device.update.file, names.update);
   assert.equal(device.factory.file, names.factory);
   assert.equal(device.factory.size, device.flashSize);
-  assert.ok(device.update.size <= APP_SLOTS[0].size);
+  assert.ok(device.update.size <= (device.appPartitionSize ?? APP_SLOTS[0].size));
 }
+assert.equal(
+  releaseIndex.devices.find((device) => device.key === "waveshare_s3_touch_lcd_7").appPartitionSize,
+  0x640000,
+);
 const waveshare7bPre = releaseIndex.devices.find(
   (device) => device.key === "waveshare_touch_lcd_7b",
 );

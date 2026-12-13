@@ -4,7 +4,7 @@ const path = require('path');
 const repoRoot = path.resolve(__dirname, '..');
 const projectName = 'HomeTiles.ino';
 const versionFilePath = path.join(repoRoot, 'version.txt');
-const otaSlotSize = 0x680000;
+const defaultAppPartitionSize = 0x680000;
 
 const { releaseProfiles, releaseFileVersion } = require('../tools/device-catalog.js');
 const { parseFirmwareMetadata, assertReleaseMetadata } = require('./firmware-metadata.js');
@@ -136,9 +136,10 @@ function main() {
   assertReleaseMetadata(parseFirmwareMetadata(fs.readFileSync(updatePath)), device);
   assertReleaseMetadata(parseFirmwareMetadata(fs.readFileSync(factoryPath), 0x10000), device);
   const updateSize = fs.statSync(updatePath).size;
-  if (updateSize > otaSlotSize) {
+  const appPartitionSize = device.appPartitionSize ?? defaultAppPartitionSize;
+  if (updateSize > appPartitionSize) {
     throw new Error(
-      `Firmware image is ${updateSize} bytes but the OTA slot is only ${otaSlotSize} bytes.`
+      `Firmware image is ${updateSize} bytes but the app partition is only ${appPartitionSize} bytes.`
     );
   }
 

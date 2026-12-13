@@ -68,6 +68,12 @@ try {
   const v3 = getReleaseProfile('guition_jc8012p4a1_v3');
   assert.notEqual(run(v3, fixture(v3), fixture(getReleaseProfile('guition_jc8012p4a1_v2'), 0x10000)).status, 0,
     'A V2 factory image must never be packaged as the V3 image');
+  const lcd7 = getReleaseProfile('waveshare_s3_touch_lcd_7');
+  const tooLarge = Buffer.alloc(lcd7.appPartitionSize + 1);
+  fixture(lcd7).copy(tooLarge);
+  const oversized = run(lcd7, tooLarge, fixture(lcd7, 0x10000));
+  assert.notEqual(oversized.status, 0);
+  assert.match(oversized.stderr, /app partition is only 6553600 bytes/);
   const corrupt = fixture(rev3, 0x10000);
   corrupt.writeUInt16LE(400, 0x10000 + 388 + 6);
   assert.notEqual(run(rev3, fixture(rev3), corrupt).status, 0);

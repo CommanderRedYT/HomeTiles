@@ -328,9 +328,11 @@ export const DEVICE_PROFILES = Object.freeze([
     "buildProfile": "waveshare_s3_touch_lcd_7",
     "label": "Waveshare ESP32-S3 Touch LCD 7",
     "chipFamily": "ESP32-S3",
-    "flashSize": 16777216,
+    "flashSize": 8388608,
+    "appPartitionSize": 6553600,
+    "otaSupported": false,
     "status": "validation-pending",
-    "hardwareCheck": "The board is an ESP32-S3-Touch-LCD-7 with an 800x480 ST7262 RGB panel, GT911 touch controller and CH422G expander."
+    "hardwareCheck": "The board is an ESP32-S3-Touch-LCD-7 with 8 MB flash, 8 MB PSRAM, an 800x480 ST7262 RGB panel, GT911 touch controller and CH422G expander. It has no spare OTA app slot; firmware updates require USB."
   }),
   Object.freeze({
     "key": "golden_security_gs_t3e_v2",

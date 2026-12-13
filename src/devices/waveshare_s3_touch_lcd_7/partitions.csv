@@ -1,0 +1,7 @@
+# ESP32-S3-Touch-LCD-7 has 8 MB flash. One factory app partition is required
+# because the approximately 5.1 MB firmware cannot fit in two OTA slots.
+# Name,   Type, SubType, Offset,    Size,      Flags
+nvs,      data, nvs,     0x9000,    0x5000,
+factory,  app,  factory, 0x10000,   0x640000,
+spiffs,   data, spiffs,  0x650000,  0x1A0000,
+coredump, data, coredump,0x7F0000,  0x10000,
