@@ -39,6 +39,10 @@ const releaseTargets = new Map([
     key: 'waveshare_s3_touch_lcd_4b',
     siliconVariant: 'default',
   }],
+  ['DEVICE_WAVESHARE_S3_TOUCH_LCD_7', {
+    key: 'waveshare_s3_touch_lcd_7',
+    siliconVariant: 'default',
+  }],
   ['DEVICE_GUITION_JC8012P4A1', {
     key: 'guition_jc8012p4a1',
     siliconVariant: 'pre_v3',

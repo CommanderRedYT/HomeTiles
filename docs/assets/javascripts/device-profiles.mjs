@@ -324,6 +324,15 @@ export const DEVICE_PROFILES = Object.freeze([
     "hardwareCheck": "The rear label says ESP32-S3-Touch-LCD-4B."
   }),
   Object.freeze({
+    "key": "waveshare_s3_touch_lcd_7",
+    "buildProfile": "waveshare_s3_touch_lcd_7",
+    "label": "Waveshare ESP32-S3 Touch LCD 7",
+    "chipFamily": "ESP32-S3",
+    "flashSize": 16777216,
+    "status": "validation-pending",
+    "hardwareCheck": "The board is an ESP32-S3-Touch-LCD-7 with an 800x480 ST7262 RGB panel, GT911 touch controller and CH422G expander."
+  }),
+  Object.freeze({
     "key": "golden_security_gs_t3e_v2",
     "buildProfile": "golden_security_gs_t3e_v2",
     "label": "Golden Security GS-T3E v2 (PCB v2.3)",
