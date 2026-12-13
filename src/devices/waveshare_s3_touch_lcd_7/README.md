@@ -5,6 +5,8 @@ HomeTiles target for the Waveshare ESP32-S3-Touch-LCD-7 (validation-pending):
 - ESP32-S3 with 8 MB flash and 8 MB octal PSRAM, confirmed by esptool on the
   reporter's board
 - 800x480 RGB565 ST7262 RGB panel
+- Uses the Waveshare 10-row bounce buffer and masks the ESP32-S3 driver's
+  VSYNC-triggered DMA restart, which can shift frames when its interrupt is late
 - GT911 capacitive touch controller
 - CH422G I/O expander for panel reset, touch reset and backlight
 - No microSD slot, camera or voice support

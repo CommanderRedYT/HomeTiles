@@ -58,9 +58,12 @@ assert.match(driver, /config\.hsync_gpio_num = kPanelHsync;/);
 assert.match(driver, /config\.vsync_gpio_num = kPanelVsync;/);
 assert.match(driver, /config\.num_fbs = 2;/);
 assert.match(driver, /kPanelBounceBufferRows = 10/);
-assert.match(driver, /callbacks\.on_vsync = onPanelVsync/);
-assert.match(driver, /xSemaphoreTake\(g_vsync_semaphore, pdMS_TO_TICKS\(50\)\)/);
-assert.match(driver, /esp_lcd_panel_draw_bitmap\(g_panel, 0, 0, kScreenWidth, kScreenHeight/);
+assert.match(driver, /callbacks\.on_frame_buf_complete = onFrameComplete/);
+assert.match(driver, /maskVsyncInterrupt\(\);/);
+assert.match(driver, /lcd_ll_enable_interrupt\(&LCD_CAM, LCD_LL_EVENT_RGB, false\)/);
+assert.match(driver, /waitForFrameCompletions\(frame_start, 3/);
+assert.doesNotMatch(driver, /callbacks\.on_vsync/);
+assert.match(driver, /esp_lcd_panel_draw_bitmap\(\s*g_panel, 0, 0, kScreenWidth, kScreenHeight/);
 assert.match(driver, /LittleFS\.begin\(true, "\/littlefs", 10, "spiffs"\)/);
 assert.match(read('src/core/firmware/github_update.cpp'),
   /#if defined\(DEVICE_WAVESHARE_S3_TOUCH_LCD_7\)\s+error_out = "no next OTA partition";/);
