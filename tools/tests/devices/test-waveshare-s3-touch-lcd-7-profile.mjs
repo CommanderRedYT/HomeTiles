@@ -70,6 +70,14 @@ assert.match(read('tools/build-firmware-local.ps1'),
   /src\/devices\/waveshare_s3_touch_lcd_7\/partitions\.csv/);
 assert.match(read('.github/workflows/firmware.yml'),
   /src\/devices\/waveshare_s3_touch_lcd_7\/partitions\.csv/);
+const macBuild = read('tools/build-waveshare-s3-touch-lcd-7-macos.sh');
+assert.match(macBuild, /HOMETILES_CI_TARGET -DDEVICE_WAVESHARE_S3_TOUCH_LCD_7/);
+assert.match(macBuild, /app_partition_size=\$\(\(0x640000\)\)/);
+const macFlash = read('tools/flash-waveshare-s3-touch-lcd-7-macos.sh');
+assert.match(macFlash, /read_flash "\$nvs_offset" "\$nvs_size"/);
+assert.match(macFlash, /--erase-nvs/);
+assert.match(macFlash, /0x8000 "\$partitions_bin" \\\n\s+0x10000 "\$app_bin"/);
+assert.doesNotMatch(macFlash, /HomeTiles\.ino\.merged\.bin/);
 
 const sketch = read('sketch.yaml');
 assert.match(sketch, /waveshare_s3_touch_lcd_7:/);

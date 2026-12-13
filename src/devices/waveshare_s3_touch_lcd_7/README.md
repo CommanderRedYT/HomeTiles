@@ -14,6 +14,22 @@ HomeTiles target for the Waveshare ESP32-S3-Touch-LCD-7 (validation-pending):
 - Uses the device-specific `partitions.csv` in this directory. The standard
   project partition table is for 16 MB and larger devices.
 
+## Build and flash from macOS
+
+From the repository root, build and then flash over USB:
+
+```sh
+tools/build-waveshare-s3-touch-lcd-7-macos.sh
+tools/flash-waveshare-s3-touch-lcd-7-macos.sh --port /dev/cu.wchusbserial...
+```
+
+The build helper temporarily applies this board's partition table, selects the
+LCD-7 firmware target, checks the app and merged-image sizes, and restores the
+shared partition table. The flash helper backs up NVS, then writes the
+bootloader, partition table and app separately; it does not flash the merged
+image and preserves NVS by default. Add `--erase-nvs` if a fresh NVS is
+intended. The backup is saved under `build/lcd7/nvs-backups/`.
+
 ## Sources
 
 - Waveshare product repository:
